@@ -1,199 +1,273 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ficha - Cenários & Cicatrizes</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha - Cenários & Cicatrizes</title>
 
-<style>
-body {
-    background-color: #0f0f0f;
-    color: #e6e6e6;
-    font-family: Arial, Helvetica, sans-serif;
-    margin: 0;
-    padding: 20px;
-}
+    <style>
+        body {
+            background-color: #121212;
+            color: #e6e6e6;
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            padding: 20px;
+            transition: background 0.5s, color 0.5s;
+        }
 
-h1, h2, h3 {
-    border-bottom: 1px solid #444;
-    padding-bottom: 5px;
-}
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
 
-.section {
-    margin-bottom: 30px;
-}
+        .section {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.2);
+        }
 
-input, textarea, select {
-    background-color: #1a1a1a;
-    color: #fff;
-    border: 1px solid #444;
-    padding: 5px;
-    margin: 3px 0;
-    width: 100%;
-}
+        .section h2 {
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
 
-textarea {
-    resize: vertical;
-    min-height: 60px;
-}
+        input,
+        textarea,
+        select {
+            background-color: #2a2a2a;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 8px;
+            margin: 5px 0;
+            width: 100%;
+            border-radius: 6px;
+        }
 
-.inline {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
 
-.inline div {
-    flex: 1;
-    min-width: 120px;
-}
+        button {
+            background-color: #ffcc00;
+            color: #000;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
+            border-radius: 6px;
+            font-weight: bold;
+        }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-}
+        button:hover {
+            background-color: #e6b800;
+        }
 
-th, td {
-    border: 1px solid #444;
-    padding: 6px;
-}
+        /* Temas */
+        .sobrevivente h1,
+        .sobrevivente .section h2 {
+            color: #ffcc00;
+        }
 
-th {
-    background-color: #1c1c1c;
-}
+        .canibal h1,
+        .canibal .section h2 {
+            color: #ff4444;
+        }
 
-button {
-    background-color: #222;
-    color: #fff;
-    border: 1px solid #555;
-    padding: 8px 12px;
-    cursor: pointer;
-    margin: 5px 5px 5px 0;
-}
+        .canibal {
+            background-color: #1a0f0f;
+        }
 
-button:hover {
-    background-color: #333;
-}
-</style>
+        /* Barra de progresso */
+        .progress {
+            background: #333;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: #ffcc00;
+            text-align: center;
+            color: #000;
+            font-weight: bold;
+        }
+    </style>
 </head>
 
-<body>
+<body class="sobrevivente">
 
-<h1>🎲 FICHA - CENÁRIOS & CICATRIZES</h1>
+    <h1>🎲 FICHA - CENÁRIOS & CICATRIZES</h1>
 
-<div class="section">
-<button onclick="salvarFicha()">💾 Salvar Ficha</button>
-<button onclick="document.getElementById('importarArquivo').click()">📂 Importar Ficha</button>
-<input type="file" id="importarArquivo" accept=".json" style="display:none" onchange="importarFicha(event)">
-</div>
+    <div class="section">
+        <button onclick="exportarFicha()">💾 Exportar Ficha (JSON)</button>
+        <button onclick="document.getElementById('importarArquivo').click()">📂 Importar Ficha</button>
+        <input type="file" id="importarArquivo" accept=".json" style="display:none" onchange="importarFicha(event)">
+    </div>
 
-<div class="section">
-<h2>🧍 Informações Básicas</h2>
-<input id="nome" placeholder="Nome">
-<input id="idade" placeholder="Idade">
-<input id="origem" placeholder="Origem">
-<input id="classe" placeholder="Classe">
+    <div class="section">
+        <h2>🧍 Informações Básicas</h2>
+        <input id="nome" placeholder="Nome">
+        <input id="classe" placeholder="Classe">
+        <select id="categoria" onchange="trocarTema()">
+            <option value="sobrevivente">Sobrevivente</option>
+            <option value="canibal">Canibal</option>
+        </select>
+    </div>
 
-<select id="categoria">
-<option>Sobrevivente</option>
-<option>Canibal</option>
-</select>
+    <div class="section">
+        <h2>⚙️ Atributos</h2>
+        <div class="inline">
+            <div>Força <input id="forca" type="number" oninput="atualizarRecursos()"></div>
+            <div>Agilidade <input id="agilidade" type="number" oninput="atualizarRecursos()"></div>
+            <div>Astúcia <input id="astucia" type="number"></div>
+            <div>Carisma <input id="carisma" type="number"></div>
+            <div>Vigor <input id="vigor" type="number" oninput="atualizarRecursos()"></div>
+        </div>
+    </div>
 
-<input id="nivel" type="number" placeholder="Nível">
-<input id="xp" type="number" placeholder="Experiência">
+    <div class="section">
+        <h2>❤️ Recursos</h2>
+        <p>HP Máximo: <span id="hpMax">10</span></p>
+        <div class="progress">
+            <div id="hpBar" class="progress-bar">10/10</div>
+        </div>
+        <input id="hpAtual" type="number" placeholder="HP Atual" oninput="atualizarBarra('hp')">
 
-<textarea id="descricao" placeholder="Descrição Física"></textarea>
-<textarea id="cicatrizesVisiveis" placeholder="Cicatrizes Visíveis"></textarea>
-<textarea id="codigoPessoal" placeholder="Código Pessoal"></textarea>
-</div>
+        <p>Estamina Máxima: <span id="estMax">5</span></p>
+        <div class="progress">
+            <div id="estBar" class="progress-bar">5/5</div>
+        </div>
+        <input id="estAtual" type="number" placeholder="Estamina Atual" oninput="atualizarBarra('est')">
 
-<div class="section">
-<h2>⚙️ Atributos</h2>
-<div class="inline">
-<div>Força <input id="forca" type="number"></div>
-<div>Agilidade <input id="agilidade" type="number"></div>
-<div>Astúcia <input id="astucia" type="number"></div>
-<div>Carisma <input id="carisma" type="number"></div>
-<div>Vigor <input id="vigor" type="number"></div>
-</div>
-</div>
+        <p>Fome (0–5)</p>
+        <input id="fome" type="number" min="0" max="5">
+        <div class="section">
 
-<div class="section">
-<h2>❤️ Recursos</h2>
-HP Máximo <input id="hpMax" type="number">
-HP Atual <input id="hpAtual" type="number">
+            <script>
+                function atualizarRecursos() {
+                    const vigor = parseInt(document.getElementById("vigor").value) || 0;
+                    const agilidade = parseInt(document.getElementById("agilidade").value) || 0;
+                    const forca = parseInt(document.getElementById("forca").value) || 0;
 
-Fome (0–5) <input id="fome" type="number" min="0" max="5">
+                    const hpMax = 10 + vigor;
+                    const estMax = 5 + agilidade;
+                    const invMax = forca * 2;
 
-Estamina Máxima <input id="estMax" type="number">
-Estamina Atual <input id="estAtual" type="number">
-</div>
+                    document.getElementById("hpMax").innerText = hpMax;
+                    document.getElementById("estMax").innerText = estMax;
+                    document.getElementById("invMax").innerText = invMax;
 
-<div class="section">
-<h2>🎒 Inventário</h2>
-<textarea id="inventario" placeholder="Liste seus itens aqui..."></textarea>
-</div>
-
-<div class="section">
-<h2>🔥 Habilidades</h2>
-<textarea id="habilidades" placeholder="Liste habilidades e custos..."></textarea>
-</div>
-
-<div class="section">
-<h2>📖 Histórico</h2>
-<textarea id="historico"></textarea>
-</div>
-
-<script>
-function salvarFicha() {
-    const inputs = document.querySelectorAll("input, textarea, select");
-    let ficha = {};
-
-    inputs.forEach(el => {
-        if (el.id) {
-            if (el.type === "checkbox") {
-                ficha[el.id] = el.checked;
-            } else {
-                ficha[el.id] = el.value;
-            }
-        }
-    });
-
-    const blob = new Blob([JSON.stringify(ficha, null, 2)], {type: "application/json"});
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "ficha_cenarios_e_cicatrizes.json";
-    a.click();
-
-    URL.revokeObjectURL(url);
-}
-
-function importarFicha(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const ficha = JSON.parse(e.target.result);
-
-        Object.keys(ficha).forEach(key => {
-            const el = document.getElementById(key);
-            if (el) {
-                if (el.type === "checkbox") {
-                    el.checked = ficha[key];
-                } else {
-                    el.value = ficha[key];
+                    atualizarBarra("hp");
+                    atualizarBarra("est");
                 }
-            }
-        });
-    };
 
-    reader.readAsText(file);
-}
-</script>
+                function atualizarBarra(tipo) {
+                    let atual = parseInt(document.getElementById(tipo + "Atual").value) || 0;
+                    let max = parseInt(document.getElementById(tipo + "Max").innerText) || 1;
+                    let porcentagem = Math.min(100, Math.max(0, (atual / max) * 100));
+                    document.getElementById(tipo + "Bar").style.width = porcentagem + "%";
+                    document.getElementById(tipo + "Bar").innerText = atual + "/" + max;
+                }
+            </script>
+
+
+            <div class="section">
+                <h2>🎒 Inventário</h2>
+                <p>Limite de Espaço: <span id="invMax">0</span></p>
+                <textarea id="inventario" placeholder="Liste seus itens aqui..."></textarea>
+            </div>
+
+            <div class="section">
+                <h2>📖 Histórico</h2>
+                <textarea id="historico"></textarea>
+            </div>
+
+            <script>
+                function trocarTema() {
+                    const categoria = document.getElementById("categoria").value;
+                    document.body.className = categoria;
+                    salvarFichaAuto();
+                }
+
+                function atualizarRecursos() {
+                    const vigor = parseInt(document.getElementById("vigor").value) || 0;
+                    const agilidade = parseInt(document.getElementById("agilidade").value) || 0;
+                    const forca = parseInt(document.getElementById("forca").value) || 0;
+
+                    const hpMax = 10 + vigor;
+                    const estMax = 5 + agilidade;
+                    const invMax = forca * 2;
+
+                    document.getElementById("hpMax").innerText = hpMax;
+                    document.getElementById("estMax").innerText = estMax;
+                    document.getElementById("invMax").innerText = invMax;
+
+                    atualizarBarra("hp");
+                    atualizarBarra("est");
+                    salvarFichaAuto();
+                }
+
+                function atualizarBarra(tipo) {
+                    let atual = parseInt(document.getElementById(tipo + "Atual").value) || 0;
+                    let max = parseInt(document.getElementById(tipo + "Max").innerText) || 1;
+                    let porcentagem = Math.min(100, Math.max(0, (atual / max) * 100));
+                    document.getElementById(tipo + "Bar").style.width = porcentagem + "%";
+                    document.getElementById(tipo + "Bar").innerText = atual + "/" + max;
+                    salvarFichaAuto();
+                }
+
+                // Salvar automaticamente no navegador
+                function salvarFichaAuto() {
+                    const inputs = document.querySelectorAll("input, textarea, select");
+                    let ficha = {};
+                    inputs.forEach(el => { if (el.id) ficha[el.id] = el.value; });
+                    localStorage.setItem("fichaCenarios", JSON.stringify(ficha));
+                }
+
+                // Carregar ficha salva automaticamente
+                function carregarFichaAuto() {
+                    const ficha = JSON.parse(localStorage.getItem("fichaCenarios"));
+                    if (!ficha) return;
+                    Object.keys(ficha).forEach(key => {
+                        const el = document.getElementById(key);
+                        if (el) el.value = ficha[key];
+                    });
+                    atualizarRecursos();
+                }
+
+                // Exportar como arquivo JSON
+                function exportarFicha() {
+                    const ficha = localStorage.getItem("fichaCenarios");
+                    if (!ficha) return;
+                    const blob = new Blob([ficha], { type: "application/json" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url; a.download = "ficha_cenarios_e_cicatrizes.json"; a.click();
+                    URL.revokeObjectURL(url);
+                }
+
+                // Importar de arquivo JSON
+                function importarFicha(event) {
+                    const file = event.target.files[0]; if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const ficha = JSON.parse(e.target.result);
+                        localStorage.setItem("fichaCenarios", JSON.stringify(ficha));
+                        carregarFichaAuto();
+                    };
+                    reader.readAsText(file);
+                }
+
+                // Carregar ficha ao abrir a página
+                window.onload = carregarFichaAuto;
+            </script>
 
 </body>
+
 </html>
